@@ -29,7 +29,8 @@ export class GeminiClient {
       headers: { "Content-Type": "application/json", "x-goog-api-key": this.#apiKey },
       body: JSON.stringify({
         contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.4 },
+        // Default thinking took 27-60 s here and hit the timeout; "low" answers in about 2 s.
+        generationConfig: { responseMimeType: "application/json", temperature: 0.4, thinkingConfig: { thinkingLevel: "low" } },
       }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });

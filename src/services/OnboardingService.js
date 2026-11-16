@@ -91,7 +91,7 @@ function buildExtractionPrompt(messages) {
     `- "trainingDays": specific weekdays from ${JSON.stringify(WEEKDAYS)}. Use null if the user only gave a count without naming days.`,
     '- "sessionMinutes": minutes available per workout, as an integer.',
     `- "equipment": items from ${JSON.stringify(EQUIPMENT)}. A gym means all items. No equipment means [].`,
-    `- "pains": items from ${JSON.stringify(PAINS)}. Nothing hurts means [].`,
+    `- "pains": items from ${JSON.stringify(PAINS)}. Nothing hurts means []. Use null if the user mentions pain that is not clearly one of these items and has not yet answered which of these hurt.`,
     "The user may write in any language.",
     `Conversation:\n${transcript}`,
   ].join("\n");

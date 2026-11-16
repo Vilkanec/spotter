@@ -4,11 +4,13 @@ import { WeekdaySchema } from "./profile";
 
 export const WARM_UP_MINUTES = 10;
 export const BEGINNER_MAX_SETS = 3;
+export const MAX_SETS = 10;
+export const MAX_REPS = 50;
 
 const PlannedExerciseSchema = z.object({
   exerciseId: z.string().min(1),
-  sets: z.number().int().min(1).max(10),
-  reps: z.number().int().min(1).max(50),
+  sets: z.number().int().min(1).max(MAX_SETS),
+  reps: z.number().int().min(1).max(MAX_REPS),
 });
 
 const PlanDaySchema = z.object({

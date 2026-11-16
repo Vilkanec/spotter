@@ -33,7 +33,10 @@ export class PlanService {
 
     const completions = this.#store.listCompletions(weekStartOf(today));
     const completedDays = stored.plan.days.filter((day) => isDayDone(completions, day)).length;
-    return { ...stored, completions, completedDays };
+    // Saved warnings go stale when the profile changes after the plan was saved, so re-check on read.
+    const profile = this.#store.findProfile();
+    const warnings = profile ? checkPlan(stored.plan, profile).violations : stored.warnings;
+    return { ...stored, warnings, completions, completedDays };
   }
 
   async generate() {

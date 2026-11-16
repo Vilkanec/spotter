@@ -1,5 +1,5 @@
 import { LEVEL_LABELS } from "./labels";
-import { BEGINNER_MAX_SETS, WARM_UP_MINUTES } from "./plan";
+import { BEGINNER_MAX_SETS, MAX_REPS, MAX_SETS, WARM_UP_MINUTES } from "./plan";
 import { sortWeekdays } from "./profile";
 
 const RESPONSE_EXAMPLE = {
@@ -37,6 +37,7 @@ function describeRules(profile) {
     "- The same muscle group must not be trained on two consecutive days. Sunday and Monday are consecutive.",
     `- If the level is 1, use at most ${BEGINNER_MAX_SETS} sets per exercise.`,
     "- Every day must contain at least one exercise.",
+    `- sets must be an integer from 1 to ${MAX_SETS} and reps an integer from 1 to ${MAX_REPS}, also for timed holds such as planks.`,
   ].join("\n");
 }
 

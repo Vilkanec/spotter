@@ -9,6 +9,7 @@ import {
   ProfileSchema,
   WEEKDAYS,
 } from "@/core/profile";
+import { checkPlan } from "@/core/planRules";
 import { InputError } from "./InputError";
 
 const FIELD_ORDER = ["level", "trainingDays", "sessionMinutes", "equipment", "pains"];
@@ -78,6 +79,9 @@ export class OnboardingService {
     if (!profile.success) throw new InputError("Profilis neužpildytas arba netinkamas.");
 
     this.#store.saveProfile(profile.data);
+    // A plan built for the old profile (other days, equipment, pains) no longer fits, so drop it.
+    const stored = this.#store.findPlan();
+    if (stored && checkPlan(stored.plan, profile.data).violations.length > 0) this.#store.deletePlan();
     return profile.data;
   }
 }

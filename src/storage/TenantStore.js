@@ -35,6 +35,10 @@ export class TenantStore {
       .run(this.#tenantId, JSON.stringify(plan), source, JSON.stringify(warnings));
   }
 
+  deletePlan() {
+    this.#database.prepare("DELETE FROM plans WHERE tenant_id = ?").run(this.#tenantId);
+  }
+
   listCompletions(weekStart) {
     return this.#database
       .prepare("SELECT day, exercise_id FROM completions WHERE tenant_id = ? AND week_start = ?")

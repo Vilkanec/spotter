@@ -2,6 +2,11 @@ export const SAMPLE_TENANTS = [
   {
     id: "alex",
     name: "Alex",
+    // Demo accounts only; the passwords are listed in the README.
+    users: [
+      { login: "alex", name: "Alex", role: "admin", password: "demo123" },
+      { login: "tomas", name: "Tomas", role: "member", password: "demo123" },
+    ],
     description: "Biuro darbuotojas, prieš mėnesį pradėjęs sportuoti namuose. Turi porą hantelių ir seną kelio traumą iš futbolo.",
     profile: {
       level: 1,
@@ -15,6 +20,7 @@ export const SAMPLE_TENANTS = [
   {
     id: "rita",
     name: "Rita",
+    users: [{ login: "rita", name: "Rita", role: "admin", password: "demo123" }],
     description: "Dvejus metus sportuoja nedidelėje sporto salėje ir nori sustiprėti pagrindiniuose štangos pratimuose. Traumų neturi.",
     profile: {
       level: 2,

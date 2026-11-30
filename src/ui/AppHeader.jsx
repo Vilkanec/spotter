@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { allTenants, currentTenant } from "@/server/tenantContext";
-import { TenantSwitch } from "./TenantSwitch";
+import { currentTenant, currentUser } from "@/server/tenantContext";
+import { AccountMenu } from "./AccountMenu";
 
 export async function AppHeader() {
-  const tenant = await currentTenant();
+  const user = await currentUser();
 
   return (
     <header className="header">
       <Link className="wordmark" href="/">Spotter</Link>
-      <TenantSwitch tenants={allTenants()} currentTenantId={tenant.id} />
+      {user && <AccountMenu user={user} tenant={await currentTenant()} />}
     </header>
   );
 }

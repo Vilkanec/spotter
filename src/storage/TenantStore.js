@@ -7,6 +7,25 @@ export class TenantStore {
     this.#tenantId = tenantId;
   }
 
+  findTenant() {
+    const row = this.#database.prepare("SELECT id, name, description FROM tenants WHERE id = ?").get(this.#tenantId);
+    return row ? { id: row.id, name: row.name, description: row.description } : null;
+  }
+
+  findSettings() {
+    const row = this.#database.prepare("SELECT strict_rules FROM tenant_settings WHERE tenant_id = ?").get(this.#tenantId);
+    return { strictRules: row?.strict_rules === 1 };
+  }
+
+  saveSettings({ strictRules }) {
+    this.#database
+      .prepare(`
+        INSERT INTO tenant_settings (tenant_id, strict_rules) VALUES (?, ?)
+        ON CONFLICT(tenant_id) DO UPDATE SET strict_rules = excluded.strict_rules
+      `)
+      .run(this.#tenantId, strictRules ? 1 : 0);
+  }
+
   findProfile() {
     const row = this.#database.prepare("SELECT data FROM profiles WHERE tenant_id = ?").get(this.#tenantId);
     return row ? JSON.parse(row.data) : null;

@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    # GEMINI_API_KEY, GEMINI_MODEL and SESSION_SECRET come from .env (see .env.example).
+    env_file: .env
+    environment:
+      DATABASE_PATH: /app/data/spotter.db
+    volumes:
+      - spotter-data:/app/data
+
+volumes:
+  spotter-data:

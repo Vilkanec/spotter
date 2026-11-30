@@ -59,8 +59,13 @@ export class PlanService {
 
   saveManual(input) {
     const { plan, violations } = checkPlan(input, this.#requireProfile());
-    const blocking = violations.find((violation) => BLOCKING_RULES.includes(violation.rule));
-    if (!plan || blocking) throw new InputError(blocking?.message ?? "Netinkamas planas.");
+    // Client setting: in strict mode any R1–R6 violation also blocks saving, not only format errors.
+    const { strictRules } = this.#store.findSettings();
+    const blocking = violations.find((violation) => strictRules || BLOCKING_RULES.includes(violation.rule));
+    if (!plan || blocking) {
+      const prefix = strictRules ? "Įjungtas griežtas režimas, planas su pažeidimu neišsaugomas. " : "";
+      throw new InputError(prefix + (blocking?.message ?? "Netinkamas planas."));
+    }
 
     this.#store.savePlan({ plan, source: "manual", warnings: violations });
     return violations;

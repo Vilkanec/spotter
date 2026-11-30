@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { currentServices, currentTenant } from "@/server/tenantContext";
+import { currentServices, currentTenant, currentUser } from "@/server/tenantContext";
 import { AppHeader } from "@/ui/AppHeader";
 import { PlanDashboard } from "@/ui/PlanDashboard";
 import { ProfileCard } from "@/ui/ProfileCard";
@@ -7,6 +7,7 @@ import { ProfileCard } from "@/ui/ProfileCard";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
+  if (!(await currentUser())) redirect("/login");
   const { onboarding, plans } = await currentServices();
   const profile = onboarding.findProfile();
   if (!profile) redirect("/onboarding");

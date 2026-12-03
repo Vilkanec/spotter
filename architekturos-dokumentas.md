@@ -155,15 +155,15 @@ Dėl to vienintelis kelias, kuriuo planas gali pasiekti naudotoją, eina per `ch
 
 ### Rolės
 
-- **Veiksmas:** kliento nustatymo keitimas (`PUT /api/tenants/[tenantId]/settings`).
-- **Kur tikrinama:** `authorize()` pagal lentelę `PERMISSIONS = { readSettings: ["admin", "member"], changeSettings: ["admin"] }` (`src/server/access.js`).
+- **Veiksmai:** kliento nustatymo keitimas (`PUT /api/tenants/[tenantId]/settings`) ir plano bei profilio keitimas (`PUT /api/plan`, `POST /api/plan/generate`, `POST /api/plan/revise`, `PUT /api/profile`, `POST /api/onboarding`).
+- **Kur tikrinama:** `authorize()` pagal lentelę `PERMISSIONS = { readSettings: ["admin", "member"], changeSettings: ["admin"], changePlan: ["admin"] }` (`src/server/access.js`).
 
 | Naudotojas | Rolė | `PUT /api/tenants/alex/settings {"strictRules":true}` |
 |---|---|---|
 | `alex` | admin | `200 {"strictRules":true}` |
 | `tomas` | member | `403 {"error":"Šį veiksmą gali atlikti tik kliento administratorius."}` |
 
-Narys nustatymą perskaityti gali (`readSettings`), bet pakeisti negali. Sąsajoje Tomas mato žymimąjį langelį, bet paspaudus rodoma serverio klaida. Testas: `tests/Access.test.js` → `lets an admin change settings but not a member of the same client`.
+Narys planą mato ir žymi atliktus pratimus (`PUT /api/plan/completions` rolės netikrina), bet plano, profilio ir nustatymo pakeisti negali: plano maršrutai kviečia `currentServices("changePlan")`, kuris naudoja tą patį `authorize()`. Sąsajoje Tomas nemato mygtukų „Generuoti“, „Redaguoti“ ir „Keisti profilį“, o tiesioginė užklausa gauna 403. Nustatymo žymimąjį langelį jis mato, bet paspaudus rodoma serverio klaida. Testas: `tests/Access.test.js` → `lets an admin change settings and the plan, but not a member of the same client`.
 
 ### Kliento konfigūracija
 
@@ -227,6 +227,8 @@ docker compose up --build     # http://localhost:3000
 | Įrankis ir užduotis | Kas sugeneruota ir panaudota | Ką atmetėte ar perrašėte ir kodėl | Kaip patikrinote |
 |---|---|---|---|
 | Claude (Claude Code), III etapo pakeitimai | Prisijungimas ir sesija (`access.js`, `tenantContext.js`), rolių lentelė, kliento nustatymas `strictRules`, `Dockerfile` / `docker-compose.yml`, testai `Access`, `TenantSettings`, `Reliability`, README ir šio dokumento juodraštis | Atmesta: sesijos serverio atmintyje (prieštarautų reikalavimui neturėti būsenos), Strategy šablonas nustatymui (per sudėtinga dviem variantams), perėjimas prie Supabase (reikėtų išorinės paslaugos). Kodo struktūra palikta tokia pati kaip II etape | `npm test` (46 testai praeina), `next build`, rankinis patikrinimas su `curl` paleistame serveryje (403, 401, 200 atsakymai lentelėse aukščiau), du serverio procesai su ta pačia sesija. Kodą perskaičiau ir galiu paaiškinti |
+| Claude (Claude Code), sąsaja ir pratimų sąrašas | Naujas `src/app/globals.css` (atskiras išdėstymas telefonui ir kompiuteriui), kelių `src/ui` komponentų išdėstymas, 41 naujas pratimas su nuotraukomis iš free-exercise-db (iš viso 125), demo paskyra `admin` | Atmesta: naujos bibliotekos ir nauji komponentų failai. Aplankų struktūra, logika, API ir testai nepakeisti. Keturis naujus pratimus pažymėjau kaip netinkamus skaudant nugarą, kaip ir panašius esamus | `npm test` (46 testai praeina), `next build`, ekrano nuotraukos telefono ir kompiuterio pločiu |
+| Gemini, sąsajos nuotraukos | Trys nuotraukos `public/images/login.jpg`, `onboarding.jpg`, `empty-plan.jpg` pagal Claude parašytus aprašymus (promptus) | Atmesta: sugeneruota ikona, nes ji nupiešta kode (`src/app/icon.svg`) | Peržiūrėtos ekrano nuotraukose telefono, planšetės ir kompiuterio pločiu: nėra teksto ir logotipų |
 | [Papildyk: AI naudojimas I–II etapuose, jei skyrėsi] | | | |
 
 ### AI kaip sistemos funkcija

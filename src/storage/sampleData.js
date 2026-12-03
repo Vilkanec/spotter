@@ -20,7 +20,10 @@ export const SAMPLE_TENANTS = [
   {
     id: "rita",
     name: "Rita",
-    users: [{ login: "rita", name: "Rita", role: "admin", password: "demo123" }],
+    users: [
+      { login: "rita", name: "Rita", role: "admin", password: "demo123" },
+      { login: "admin", name: "Admin", role: "admin", password: "admin" },
+    ],
     description: "Dvejus metus sportuoja nedidelėje sporto salėje ir nori sustiprėti pagrindiniuose štangos pratimuose. Traumų neturi.",
     profile: {
       level: 2,

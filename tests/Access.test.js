@@ -30,10 +30,12 @@ describe("Access to client data", () => {
     expect(() => authorize(alex, "rita", "changeSettings")).toThrow(expect.objectContaining({ status: 403 }));
   });
 
-  it("lets an admin change settings but not a member of the same client", () => {
+  it("lets an admin change settings and the plan, but not a member of the same client", () => {
     expect(() => authorize(alex, "alex", "changeSettings")).not.toThrow();
+    expect(() => authorize(alex, "alex", "changePlan")).not.toThrow();
     expect(() => authorize(tomas, "alex", "readSettings")).not.toThrow();
     expect(() => authorize(tomas, "alex", "changeSettings")).toThrow(expect.objectContaining({ status: 403 }));
+    expect(() => authorize(tomas, "alex", "changePlan")).toThrow(expect.objectContaining({ status: 403 }));
   });
 
   it("asks to log in when there is no session", () => {

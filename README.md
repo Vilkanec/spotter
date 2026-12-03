@@ -51,8 +51,9 @@ Created on first start (`src/storage/sampleData.js`). Password for all: `demo123
 | `alex` | Alex | admin | Beginner at home, Mon/Wed/Fri, 45 min, dumbbells, knee pain | none |
 | `tomas` | Alex | member | (same client as `alex`) | |
 | `rita` | Rita | admin | Intermediate in a gym, Tue/Thu/Sat, 60 min, barbell, bench, dumbbells, pull-up bar | a ready weekly plan |
+| `admin` (password `admin`) | Rita | admin | (same client as `rita`) | |
 
-Roles: `admin` can change the client's settings, `member` can use the plan but cannot change settings. The role table is `PERMISSIONS` in `src/server/access.js`.
+Roles: `admin` creates and changes the plan and the profile and changes the client's settings; `member` sees the plan and ticks completed exercises, but cannot change the plan, the profile or the settings (403). The role table is `PERMISSIONS` in `src/server/access.js`.
 
 Client setting: **Griežtas režimas** (strict mode, `tenant_settings.strict_rules`). Off: a hand-made plan that breaks R1–R6 is saved with a warning. On: such a plan is not saved.
 
@@ -70,7 +71,7 @@ The tests never call the real AI. `ScriptedAiClient` (`tests/support.js`) return
 | `tests/PlanService.test.js` | A manual plan that breaks R2 is saved together with its warning |
 | `tests/OnboardingService.test.js` | A new profile drops a plan that no longer fits |
 | `tests/TenantIsolation.test.js` | One client cannot read or change another client's plan and progress |
-| `tests/Access.test.js` | Login password check; signed session cannot be changed, forged or used after expiry; another client's id gives 403; `member` cannot change settings, `admin` can |
+| `tests/Access.test.js` | Login password check; signed session cannot be changed, forged or used after expiry; another client's id gives 403; `member` cannot change settings or the plan, `admin` can |
 | `tests/TenantSettings.test.js` | The same kind of manual plan is rejected for Alex (strict mode on) and saved with a warning for Rita (off) |
 | `tests/Reliability.test.js` | Quality attribute test (below) |
 
@@ -109,7 +110,7 @@ The interface is in Lithuanian. The code and this README are in English.
 
 | Folder | Responsibility |
 |---|---|
-| `src/core` | Core module. Pure logic with no database, HTTP or AI calls: profile and plan schemas, the list of 84 exercises, rules R1–R6 (`planRules.js`), AI generation with one retry (`PlanGenerator.js`), the fallback plan and weekly progress |
+| `src/core` | Core module. Pure logic with no database, HTTP or AI calls: profile and plan schemas, the list of 125 exercises, rules R1–R6 (`planRules.js`), AI generation with one retry (`PlanGenerator.js`), the fallback plan and weekly progress |
 | `src/ai` | `GeminiClient.js`, the only place that calls the AI |
 | `src/storage` | SQLite tables, sample data, password hashing and the tenant-scoped `TenantStore.js` |
 | `src/services` | Use cases that connect the core, the storage and the AI: plans and progress, onboarding chat |
@@ -122,4 +123,4 @@ Every stored row (`profiles`, `plans`, `completions`, `tenant_settings`, `users`
 
 How plan generation flows: `ui/PlanDashboard.jsx` → `app/api/plan/generate/route.js` → `server/tenantContext.js` (who is logged in, which client) → `services/PlanService.js` → `core/PlanGenerator.js`. The generator filters the exercises (`core/exercises.js`), builds the prompt (`core/planPrompt.js`), asks the AI (`ai/GeminiClient.js`), checks the answer (`core/planRules.js`) and, after two failed attempts, builds a plan without AI (`core/fallbackPlan.js`). `PlanService` saves the result through `storage/TenantStore.js`.
 
-Exercise images come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain) and are stored in `public/exercises`.
+Exercise images come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain) and are stored in `public/exercises`. The photos in `public/images` (login, onboarding and empty plan) were generated with Gemini.

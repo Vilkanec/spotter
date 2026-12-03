@@ -113,6 +113,7 @@ export function PlanEditor({ initialPlan, onSave, onCancel }) {
                 aria-label="Serijos"
                 onChange={(event) => updateExercise(day.day, planned.exerciseId, { sets: Number(event.target.value) })}
               />
+              <span aria-hidden="true">×</span>
               <input
                 className="input input-number"
                 type="number"
@@ -141,7 +142,7 @@ export function PlanEditor({ initialPlan, onSave, onCancel }) {
         </section>
       ))}
 
-      <div className="row">
+      <div className="row toolbar">
         <button className="button button-primary" type="button" onClick={save} disabled={busy}>Išsaugoti planą</button>
         <button className="button" type="button" onClick={onCancel} disabled={busy}>Atšaukti</button>
       </div>

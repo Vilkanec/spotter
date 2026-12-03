@@ -7,7 +7,10 @@ export async function AppHeader() {
 
   return (
     <header className="header">
-      <Link className="wordmark" href="/">Spotter</Link>
+      <Link className="wordmark" href="/">
+        <img src="/icon.svg" alt="" width={28} height={28} />
+        Spotter
+      </Link>
       {user && <AccountMenu user={user} tenant={await currentTenant()} />}
     </header>
   );

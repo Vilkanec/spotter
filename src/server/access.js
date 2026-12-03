@@ -6,7 +6,13 @@ export const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 export const PERMISSIONS = {
   readSettings: ["admin", "member"],
   changeSettings: ["admin"],
+  // Members follow the plan and tick what they did; only the admin creates or changes the plan and profile.
+  changePlan: ["admin"],
 };
+
+export function can(user, action) {
+  return PERMISSIONS[action].includes(user.role);
+}
 
 export class AccessError extends Error {
   constructor(status, message) {
@@ -19,7 +25,7 @@ export class AccessError extends Error {
 export function authorize(user, tenantId, action) {
   if (!user) throw new AccessError(401, "Prisijunk.");
   if (user.tenantId !== tenantId) throw new AccessError(403, "Neturi prieigos prie šio kliento duomenų.");
-  if (!PERMISSIONS[action].includes(user.role)) {
+  if (!can(user, action)) {
     throw new AccessError(403, "Šį veiksmą gali atlikti tik kliento administratorius.");
   }
 }

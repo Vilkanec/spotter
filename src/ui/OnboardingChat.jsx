@@ -50,44 +50,47 @@ export function OnboardingChat() {
   }
 
   return (
-    <div className="stack">
-      <h1>Profilio sukūrimas</h1>
-      <div className="chat" aria-live="polite">
-        {messages.map((message, index) => (
-          <p key={index} className={message.role === "user" ? "message message-user" : "message"}>
-            {message.text}
-          </p>
-        ))}
-        {busy && <p className="message muted">Galvoju…</p>}
-      </div>
+    <div className="onboarding">
+      <section className="stack">
+        <h1>Profilio sukūrimas</h1>
+        <div className="chat" aria-live="polite">
+          {messages.map((message, index) => (
+            <p key={index} className={message.role === "user" ? "message message-user" : "message"}>
+              {message.text}
+            </p>
+          ))}
+          {busy && <p className="message muted">Galvoju…</p>}
+        </div>
+        {error && <p className="error" role="alert">{error}</p>}
+        <form className="composer" onSubmit={send}>
+          <input
+            className="input"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            placeholder="Rašyk atsakymą"
+            aria-label="Tavo atsakymas"
+            disabled={busy}
+          />
+          <button className="button button-primary" type="submit" disabled={busy || !draft.trim()}>
+            Siųsti
+          </button>
+        </form>
+      </section>
 
-      {profile && (
-        <section className="panel stack">
-          <ProfileSummary profile={profile} />
-          <div className="row">
+      <aside className="panel stack profile-preview">
+        <h2>Tavo profilis</h2>
+        {profile ? (
+          <>
+            <ProfileSummary profile={profile} />
             <button className="button button-primary" type="button" onClick={confirm} disabled={busy}>
               Patvirtinti profilį
             </button>
-            <span className="muted small">Arba rašyk toliau, jei nori ką nors pakeisti.</span>
-          </div>
-        </section>
-      )}
-
-      {error && <p className="error" role="alert">{error}</p>}
-
-      <form className="composer" onSubmit={send}>
-        <input
-          className="input"
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          placeholder="Rašyk atsakymą"
-          aria-label="Tavo atsakymas"
-          disabled={busy}
-        />
-        <button className="button button-primary" type="submit" disabled={busy || !draft.trim()}>
-          Siųsti
-        </button>
-      </form>
+            <p className="muted small">Arba rašyk toliau, jei nori ką nors pakeisti.</p>
+          </>
+        ) : (
+          <p className="muted">Atsakyk į klausimus pokalbyje. Profilis užsipildys čia, o išsaugomas bus tik tau patvirtinus.</p>
+        )}
+      </aside>
     </div>
   );
 }

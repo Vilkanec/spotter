@@ -20,8 +20,8 @@ const QUESTIONS = {
     retry: "Nesupratau tavo lygio. Esi pradedantysis, vidutinis ar pažengęs?",
   },
   trainingDays: {
-    ask: "Kuriomis savaitės dienomis gali sportuoti?",
-    retry: `Sportuoti galima nuo ${MIN_TRAINING_DAYS} iki ${MAX_TRAINING_DAYS} dienų per savaitę. Kurios dienos tau tinka?`,
+    ask: "Kuriomis savaitės dienomis gali sportuoti? Parašyk dienas, pavyzdžiui: pirmadienis, trečiadienis, penktadienis.",
+    retry: `Pasirink nuo ${MIN_TRAINING_DAYS} iki ${MAX_TRAINING_DAYS} konkrečių dienų, nes reikia bent vienos poilsio dienos. Pavyzdžiui: pirmadienis, trečiadienis, penktadienis.`,
   },
   sessionMinutes: {
     ask: "Kiek minučių turi vienai treniruotei?",
@@ -62,10 +62,12 @@ export class OnboardingService {
     const extracted = await this.#ai.generateJson(buildExtractionPrompt(messages.data));
     const fields = extracted !== null && typeof extracted === "object" ? extracted : {};
 
+    // The AI writes the next question in its own words; the fixed questions are only a fallback.
+    const aiReply = typeof fields.reply === "string" && fields.reply.trim() ? fields.reply.trim().slice(0, 600) : null;
     for (const field of FIELD_ORDER) {
       const value = fields[field];
-      if (value === null || value === undefined) return { message: QUESTIONS[field].ask, profile: null };
-      if (!ProfileSchema.shape[field].safeParse(value).success) return { message: QUESTIONS[field].retry, profile: null };
+      if (value === null || value === undefined) return { message: aiReply ?? QUESTIONS[field].ask, profile: null };
+      if (!ProfileSchema.shape[field].safeParse(value).success) return { message: aiReply ?? QUESTIONS[field].retry, profile: null };
     }
 
     return {
@@ -89,14 +91,17 @@ export class OnboardingService {
 function buildExtractionPrompt(messages) {
   const transcript = messages.map((message) => `${message.role}: ${message.text}`).join("\n");
   return [
-    "Extract a training profile from this onboarding conversation. Use only facts the user stated.",
-    "Return JSON with exactly these keys, using null for anything the user has not stated yet:",
-    '- "level": 1 for beginner, 2 for intermediate, 3 for advanced.',
-    `- "trainingDays": specific weekdays from ${JSON.stringify(WEEKDAYS)}. Use null if the user only gave a count without naming days.`,
-    '- "sessionMinutes": minutes available per workout, as an integer.',
-    `- "equipment": items from ${JSON.stringify(EQUIPMENT)}. A gym means all items. No equipment means [].`,
-    `- "pains": items from ${JSON.stringify(PAINS)}. Nothing hurts means []. Use null if the user mentions pain that is not clearly one of these items and has not yet answered which of these hurt.`,
-    "The user may write in any language.",
+    "You are Spotter, a friendly fitness assistant collecting a training profile in a chat.",
+    "Read the whole conversation and understand what the user means, not exact words: typos, slang, Lithuanian without diacritics.",
+    "Each user message usually answers the assistant question right before it (\"ne\" after a pain question means nothing hurts).",
+    "Keep every value the user gave in earlier messages unless they changed it later.",
+    "Return JSON with exactly these keys, using null for anything the user has not answered yet:",
+    '- "level": 1 beginner, 2 intermediate, 3 advanced. Infer it from experience: under 1 year = 1, 1-3 years = 2, more than 3 years = 3.',
+    `- "trainingDays": weekdays from ${JSON.stringify(WEEKDAYS)}. If the user gave only a count, or said any day or always, use null.`,
+    '- "sessionMinutes": minutes per workout as an integer ("valanda" = 60, "pusvalandis" = 30).',
+    `- "equipment": items from ${JSON.stringify(EQUIPMENT)}. A gym or "everything" means all items; "everything except X" means all items without X. No equipment means [].`,
+    `- "pains": items from ${JSON.stringify(PAINS)}. Nothing hurts means []. Use null if the user mentions pain that is not clearly one of these items.`,
+    `- "reply": if any value is null or invalid, one or two short friendly sentences in Lithuanian: briefly confirm what you understood from the last message, then ask for the first missing or invalid item in this order: level, trainingDays, sessionMinutes, equipment, pains. Limits: ${MIN_TRAINING_DAYS}-${MAX_TRAINING_DAYS} specific weekdays (at least one rest day), ${MIN_SESSION_MINUTES}-${MAX_SESSION_MINUTES} minutes. If the user said "any day" or "always", suggest concrete days that fit, e.g. Monday, Wednesday, Friday, and ask to confirm. Use null when everything is filled and valid.`,
     `Conversation:\n${transcript}`,
   ].join("\n");
 }

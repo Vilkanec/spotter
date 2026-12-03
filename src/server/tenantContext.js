@@ -43,8 +43,9 @@ export async function currentTenant() {
 }
 
 // The tenant comes from the session, never from the request, so the services cannot reach another client.
-export async function currentServices() {
+export async function currentServices(action) {
   const user = await requireUser();
+  if (action) authorize(user, user.tenantId, action);
   const store = new TenantStore(database(), user.tenantId);
   return {
     onboarding: new OnboardingService(store, ai),
